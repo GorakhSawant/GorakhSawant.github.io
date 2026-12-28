@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+/* Palette: neutral zinc greys with one restrained blue accent.
+   Light and dark follow the visitor's system setting. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fafafa, #09090b);
+  --surface: light-dark(#ffffff, #111113);
+  --surface-2: light-dark(#f4f4f5, #18181b);
+  --line: light-dark(#e4e4e7, #26262a);
+  --ink: light-dark(#09090b, #fafafa);
+  --muted: light-dark(#52525b, #a1a1aa);
+  --accent: light-dark(#2563eb, #8ab4ff);
+  --ok: light-dark(#16a34a, #4ade80);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-ok: var(--ok);
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter Tight", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --animate-marquee: marquee 45s linear infinite;
+  --animate-blink: blink 1s steps(1) infinite;
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  @keyframes blink { 50% { opacity: 0; } }
+}
+
+@layer base {
+  * { min-width: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+  h1, h2, h3 { @apply font-display font-semibold; line-height: 1.05; }
+  ::selection { background: var(--accent); color: var(--bg); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+}
+
+@layer components {
+  /* Content width: up to 1440px, with gutters that grow on wide screens */
+  .wrap { @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 2xl:px-14; }
+  .card {
+    @apply relative overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-300;
+  }
+  .card:hover { border-color: color-mix(in srgb, var(--ink) 22%, var(--line)); }
+  /* soft spotlight that follows the pointer, set by useSpotlight */
+  .spot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .3s;
+    background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--ink) 6%, transparent), transparent 60%);
+  }
+  .spot:hover::before { opacity: 1; }
+  .chip { @apply rounded-full border border-line bg-surface-2 px-3 py-1 text-[13px] font-medium text-muted; }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-surface px-5 text-[15px] font-semibold text-ink transition hover:-translate-y-0.5;
+  }
+  .btn:hover { border-color: var(--ink); }
+  .btn-primary { @apply border-ink bg-ink text-bg; }
+  .btn-primary:hover { opacity: .9; }
+  .grid-bg {
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at 60% 30%, #000 5%, transparent 65%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
